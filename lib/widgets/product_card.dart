@@ -1,115 +1,121 @@
 import 'package:flutter/material.dart';
-import '../data/products.dart';
-import '../main.dart';
 import '../models/product.dart';
+import '../theme/app_theme.dart';
+import '../state/app_store.dart';
+import 'product_image.dart';
+import 'rating_chip.dart';
+import 'price_text.dart';
+import '../screens/product_details_screen.dart';
 
-/// Reusable product list item card styled with the minimal Saleor reference aesthetic.
-/// Uses StatelessWidget because appearance is completely governed by constructor arguments.
+/// Standard e-commerce product card with 1:1 image area, wishlist toggle, and price hierarchy.
 class ProductCard extends StatelessWidget {
   final Product product;
-  final VoidCallback onTap;
+  final double? width;
+  final bool compact;
 
   const ProductCard({
     super.key,
     required this.product,
-    required this.onTap,
+    this.width,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        splashColor: AppColors.surfaceMuted,
-        highlightColor: AppColors.surfaceMuted.withValues(alpha: 0.5),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Product Thumbnail in soft studio grey frame with Hero transition
-              Hero(
-                tag: 'product-hero-${product.id}',
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  child: Container(
-                    width: 88,
-                    height: 88,
-                    color: AppColors.surfaceMuted,
-                    child: Image.network(
-                      product.imageUrl,
-                      fit: BoxFit.cover,
-                      loadingBuilder: (context, child, loadingProgress) {
-                        if (loadingProgress == null) return child;
-                        return const Center(
-                          child: SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        );
-                      },
-                      errorBuilder: (context, error, stackTrace) {
-                        return const Center(
-                          child: Icon(
-                            Icons.image_not_supported_outlined,
-                            color: AppColors.textSubtle,
-                            size: 28,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
+    return SizedBox(
+      width: width,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProductDetailsScreen(product: product),
               ),
-              const SizedBox(width: AppSpacing.md),
-              // Product details column
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            );
+          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 1:1 image area with heart icon
+              AspectRatio(
+                aspectRatio: compact ? 1.2 : 1.0,
+                child: Stack(
                   children: [
-                    Text(
-                      'CATALOGUE',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.8,
-                        color: AppColors.textMuted,
+                    Positioned.fill(
+                      child: Container(
+                        color: const Color(0xFFF9FAFB),
+                        child: Hero(
+                          tag: 'product-img-${product.id}',
+                          child: ProductImage(
+                            imageUrl: product.thumbnail,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      product.name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                        color: AppColors.foreground,
-                        height: 1.25,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      formatPrice(product.price),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.foreground,
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: ValueListenableBuilder<List<Product>>(
+                        valueListenable: AppStore.instance.wishlist,
+                        builder: (context, wishlist, _) {
+                          final isFav = AppStore.instance.isInWishlist(product.id);
+                          return Material(
+                            color: Colors.white.withOpacity(0.85),
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () => AppStore.instance.toggleWishlist(product),
+                              child: Padding(
+                                padding: const EdgeInsets.all(6.0),
+                                child: Icon(
+                                  isFav ? Icons.favorite : Icons.favorite_border,
+                                  color: isFav ? AppColors.error : AppColors.textSecondary,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              // Forward icon in subtle grey
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 14,
-                color: AppColors.textSubtle,
+              // Product metadata
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.name,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                        height: 1.2,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    RatingChip(
+                      rating: product.rating,
+                      reviewCount: compact ? null : product.reviewCount,
+                    ),
+                    const SizedBox(height: 6),
+                    PriceText(
+                      price: product.price,
+                      mrp: product.mrp,
+                      discountPercent: product.discountPercent,
+                      fontSize: compact ? 13.0 : 14.0,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

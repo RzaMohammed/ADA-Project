@@ -1,18 +1,32 @@
-/// Product data model representing an item in the catalogue.
-/// Uses immutable final fields and a const constructor for efficiency.
+/// Product data model representing items in the ShopEasy catalog.
+/// Implements full null safety with immutable fields.
 class Product {
   final int id;
   final String name;
-  final double price;
-  final String imageUrl;
+  final String brand;
+  final String category;
+  final int price;
+  final int mrp;
+  final int discountPercent;
+  final double rating;
+  final int reviewCount;
   final String description;
+  final List<String> images;
 
   const Product({
     required this.id,
     required this.name,
+    required this.brand,
+    required this.category,
     required this.price,
-    required this.imageUrl,
+    required this.mrp,
+    required this.discountPercent,
+    required this.rating,
+    required this.reviewCount,
     required this.description,
+    required this.images,
   });
-}
 
+  /// Primary image used for cards, thumbnails, and hero transitions
+  String get thumbnail => images.isNotEmpty ? images.first : '';
+}
