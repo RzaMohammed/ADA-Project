@@ -12,12 +12,14 @@ class ProductCard extends StatelessWidget {
   final Product product;
   final double? width;
   final bool compact;
+  final String? heroTag;
 
   const ProductCard({
     super.key,
     required this.product,
     this.width,
     this.compact = false,
+    this.heroTag,
   });
 
   @override
@@ -41,19 +43,24 @@ class ProductCard extends StatelessWidget {
             children: [
               // 1:1 image area with heart icon
               AspectRatio(
-                aspectRatio: compact ? 1.2 : 1.0,
+                aspectRatio: compact ? 1.35 : 1.0,
                 child: Stack(
                   children: [
                     Positioned.fill(
                       child: Container(
                         color: const Color(0xFFF9FAFB),
-                        child: Hero(
-                          tag: 'product-img-${product.id}',
-                          child: ProductImage(
-                            imageUrl: product.thumbnail,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
+                        child: heroTag != null
+                            ? Hero(
+                                tag: heroTag!,
+                                child: ProductImage(
+                                  imageUrl: product.thumbnail,
+                                  fit: BoxFit.contain,
+                                ),
+                              )
+                            : ProductImage(
+                                imageUrl: product.thumbnail,
+                                fit: BoxFit.contain,
+                              ),
                       ),
                     ),
                     Positioned(
@@ -64,7 +71,7 @@ class ProductCard extends StatelessWidget {
                         builder: (context, wishlist, _) {
                           final isFav = AppStore.instance.isInWishlist(product.id);
                           return Material(
-                            color: Colors.white.withOpacity(0.85),
+                            color: Colors.white.withValues(alpha: 0.85),
                             shape: const CircleBorder(),
                             child: InkWell(
                               customBorder: const CircleBorder(),

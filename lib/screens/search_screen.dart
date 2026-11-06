@@ -183,7 +183,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
     return ListView.separated(
       itemCount: matches.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, index) {
         final p = matches[index];
         return ListTile(

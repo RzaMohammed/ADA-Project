@@ -16,3 +16,4 @@ class CartItem {
   /// Total MRP for this item line (mrp * quantity)
   int get totalMrp => product.mrp * quantity;
 }
+

@@ -75,7 +75,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
           case ProductSort.discount:
             return b.discountPercent.compareTo(a.discountPercent);
           case ProductSort.relevance:
-          default:
             return a.id.compareTo(b.id);
         }
       });
@@ -112,11 +111,14 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   Widget _buildSortOption(String label, ProductSort sort) {
+    // ignore: deprecated_member_use
     return RadioListTile<ProductSort>(
       title: Text(label, style: const TextStyle(fontSize: 14)),
       value: sort,
+      // ignore: deprecated_member_use
       groupValue: _currentSort,
       activeColor: AppColors.primary,
+      // ignore: deprecated_member_use
       onChanged: (val) {
         if (val != null) {
           setState(() => _currentSort = val);
@@ -194,7 +196,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         return ChoiceChip(
                           label: Text(label),
                           selected: isSelected,
-                          selectedColor: AppColors.primary.withOpacity(0.15),
+                          selectedColor: AppColors.primary.withValues(alpha: 0.15),
                           onSelected: (selected) {
                             if (selected) {
                               setSheetState(() => tempRating = r);
@@ -316,7 +318,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
                             ),
                             itemCount: products.length,
                             itemBuilder: (context, index) {
-                              return ProductCard(product: products[index]);
+                              return ProductCard(
+                                product: products[index],
+                                heroTag: 'product-hero-${products[index].id}',
+                              );
                             },
                           ),
                         ),

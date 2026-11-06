@@ -43,3 +43,4 @@ const List<PromoBanner> sampleBanners = [
     gradientColors: [Color(0xFF7C2D12), Color(0xFFF97316)],
   ),
 ];
+

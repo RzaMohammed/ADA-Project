@@ -63,3 +63,4 @@ class ProductImage extends StatelessWidget {
     return imageWidget;
   }
 }
+

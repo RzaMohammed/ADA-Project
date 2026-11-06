@@ -173,3 +173,4 @@ class AppStore {
     return 'Popular items across the store';
   }
 }
+

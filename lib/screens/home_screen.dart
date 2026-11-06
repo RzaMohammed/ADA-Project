@@ -60,9 +60,13 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.search, size: 20, color: AppColors.textSecondary),
                       SizedBox(width: 8),
-                      Text(
-                        'Search products...',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                      Expanded(
+                        child: Text(
+                          'Search products...',
+                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -142,7 +146,7 @@ class HomeScreen extends StatelessWidget {
                 },
               ),
               SizedBox(
-                height: 220,
+                height: 235,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -171,7 +175,7 @@ class HomeScreen extends StatelessWidget {
                 },
               ),
               SizedBox(
-                height: 220,
+                height: 235,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -200,7 +204,7 @@ class HomeScreen extends StatelessWidget {
                 },
               ),
               SizedBox(
-                height: 220,
+                height: 235,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -219,10 +223,10 @@ class HomeScreen extends StatelessWidget {
               // 6. Recommended for you (2-column responsive grid)
               ValueListenableBuilder<List<Product>>(
                 valueListenable: AppStore.instance.recentlyViewed,
-                builder: (context, _, __) {
+                builder: (context, _, _) {
                   return ValueListenableBuilder<List<Product>>(
                     valueListenable: AppStore.instance.wishlist,
-                    builder: (context, _, __) {
+                    builder: (context, _, _) {
                       final recommendations = AppStore.instance.getRecommendations();
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,7 +270,7 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(height: 20),
                       const SectionHeader(title: 'Recently Viewed'),
                       SizedBox(
-                        height: 220,
+                        height: 235,
                         child: ListView.builder(
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

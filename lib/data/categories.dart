@@ -66,3 +66,4 @@ const List<ProductCategory> sampleCategories = [
     color: Color(0xFFE11D48),
   ),
 ];
+

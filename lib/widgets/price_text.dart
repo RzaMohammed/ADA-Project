@@ -53,3 +53,4 @@ class PriceText extends StatelessWidget {
     );
   }
 }
+

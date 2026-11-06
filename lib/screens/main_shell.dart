@@ -53,7 +53,7 @@ class _MainShellState extends State<MainShell> {
           onDestinationSelected: (index) => setState(() => _currentIndex = index),
           backgroundColor: Colors.white,
           elevation: 3,
-          indicatorColor: AppColors.primary.withOpacity(0.12),
+          indicatorColor: AppColors.primary.withValues(alpha: 0.12),
           destinations: [
             const NavigationDestination(
               icon: Icon(Icons.home_outlined),

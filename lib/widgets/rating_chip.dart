@@ -53,3 +53,4 @@ class RatingChip extends StatelessWidget {
     );
   }
 }
+

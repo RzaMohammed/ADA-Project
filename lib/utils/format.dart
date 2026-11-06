@@ -40,3 +40,4 @@ class AppFormat {
     return price >= freeDeliveryThreshold ? 'Free delivery' : 'Delivery ₹$standardDeliveryFee';
   }
 }
+
