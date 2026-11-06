@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../data/products.dart';
+import '../main.dart';
 import '../models/product.dart';
 
-/// Reusable product list item card.
-/// StatelessWidget is used because the card's visual state is determined entirely
-/// by the immutable Product instance passed to its constructor.
+/// Reusable product list item card styled with the minimal Saleor reference aesthetic.
+/// Uses StatelessWidget because appearance is completely governed by constructor arguments.
 class ProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback onTap;
@@ -17,83 +17,99 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      elevation: 1,
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        splashColor: AppColors.surfaceMuted,
+        highlightColor: AppColors.surfaceMuted.withValues(alpha: 0.5),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Product Thumbnail with rounded corners, loading, and fallback icon
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
-                  width: 90,
-                  height: 90,
-                  child: Image.network(
-                    product.imageUrl,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Container(
-                        color: Colors.grey.shade200,
-                        child: const Center(
+              // Product Thumbnail in soft studio grey frame with Hero transition
+              Hero(
+                tag: 'product-hero-${product.id}',
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  child: Container(
+                    width: 88,
+                    height: 88,
+                    color: AppColors.surfaceMuted,
+                    child: Image.network(
+                      product.imageUrl,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return const Center(
                           child: SizedBox(
-                            width: 24,
-                            height: 24,
+                            width: 20,
+                            height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
-                        ),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: Colors.grey.shade300,
-                        child: const Icon(
-                          Icons.image_not_supported,
-                          color: Colors.grey,
-                          size: 32,
-                        ),
-                      );
-                    },
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Center(
+                          child: Icon(
+                            Icons.image_not_supported_outlined,
+                            color: AppColors.textSubtle,
+                            size: 28,
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpacing.md),
               // Product details column
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
+                      'CATALOGUE',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.8,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
                       product.name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                        color: AppColors.foreground,
+                        height: 1.25,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       formatPrice(product.price),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w700,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.foreground,
                       ),
                     ),
                   ],
                 ),
               ),
-              // Forward chevron icon to indicate tap action
-              Icon(
-                Icons.chevron_right,
-                color: Colors.grey.shade400,
+              const SizedBox(width: AppSpacing.sm),
+              // Forward icon in subtle grey
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: AppColors.textSubtle,
               ),
             ],
           ),
@@ -102,4 +118,3 @@ class ProductCard extends StatelessWidget {
     );
   }
 }
-

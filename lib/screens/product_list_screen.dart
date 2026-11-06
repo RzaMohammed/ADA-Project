@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import '../data/products.dart';
+import '../main.dart';
 import '../widgets/product_card.dart';
 import 'product_details_screen.dart';
 
 /// The Home Screen displaying the searchable product catalogue.
-/// A StatefulWidget is used because the search query updates dynamically as the
-/// user types, triggering setState() to re-filter the visible products.
+/// Styled after the clean editorial aesthetic of the reference store.
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({super.key});
 
@@ -25,8 +25,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     // Filter products case-insensitively using Dart's where() method
     final filteredProducts = products.where((product) {
       return product.name.toLowerCase().contains(_searchQuery.toLowerCase());
@@ -35,31 +33,81 @@ class _ProductListScreenState extends State<ProductListScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('ShopEasy'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: AppColors.border),
+        ),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          // Responsive design demonstration:
-          // Below 700px (phones), layout fills available width with standard padding.
-          // At 700px and above (tablets, web desktops), content is constrained to a readable 700px centered column.
-          final isWide = constraints.maxWidth >= 700;
+          final isWide = constraints.maxWidth >= AppSpacing.maxWidth;
 
           return Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 700),
+              constraints: const BoxConstraints(maxWidth: AppSpacing.maxWidth),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Search Input Field
+                  // Editorial Header Section
                   Padding(
-                    padding: EdgeInsets.fromLTRB(16, isWide ? 20 : 12, 16, 4),
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      isWide ? AppSpacing.xl : AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'COLLECTION',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.2,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        const Text(
+                          'Curated Essentials',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.6,
+                            color: AppColors.foreground,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        const Text(
+                          'Thoughtfully designed items for everyday performance and longevity.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textMuted,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Styled Search Field
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: 'Search products',
-                        prefixIcon: const Icon(Icons.search),
+                        hintText: 'Search products...',
+                        prefixIcon: const Icon(
+                          Icons.search,
+                          size: 20,
+                          color: AppColors.textMuted,
+                        ),
                         suffixIcon: _searchQuery.isNotEmpty
                             ? IconButton(
-                                icon: const Icon(Icons.clear),
+                                icon: const Icon(Icons.close, size: 18),
                                 onPressed: () {
                                   _searchController.clear();
                                   setState(() {
@@ -77,50 +125,96 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       },
                     ),
                   ),
-                  // Product Count Label
+                  // Product Count Metadata
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                    child: Text(
-                      filteredProducts.length == 1
-                          ? '1 product'
-                          : '${filteredProducts.length} products',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: Colors.grey.shade600,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          filteredProducts.length == 1
+                              ? '1 product'
+                              : '${filteredProducts.length} products',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                        if (_searchQuery.isNotEmpty)
+                          Text(
+                            'Filtered by "$_searchQuery"',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  // Product List or No Results Placeholder
+                  const SizedBox(height: AppSpacing.xs),
+                  // Product List or Refined Empty State
                   Expanded(
                     child: filteredProducts.isEmpty
                         ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.search_off,
-                                  size: 64,
-                                  color: Colors.grey.shade400,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'No products found',
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: Colors.grey.shade600,
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.xl),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 72,
+                                    height: 72,
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.surfaceMuted,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.search_off_rounded,
+                                      size: 34,
+                                      color: AppColors.textMuted,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: AppSpacing.md),
+                                  const Text(
+                                    'No products found',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.3,
+                                      color: AppColors.foreground,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  const Text(
+                                    'We couldn\'t find any matches. Try a different search term or clear the filter.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: AppColors.textMuted,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           )
                         : ListView.builder(
                             itemCount: filteredProducts.length,
-                            padding: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.md,
+                              AppSpacing.xs,
+                              AppSpacing.md,
+                              AppSpacing.lg,
+                            ),
                             itemBuilder: (context, index) {
                               final product = filteredProducts[index];
                               return ProductCard(
                                 product: product,
                                 onTap: () {
-                                  // Navigate to details screen passing the selected product
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
@@ -143,4 +237,3 @@ class _ProductListScreenState extends State<ProductListScreen> {
     );
   }
 }
-
