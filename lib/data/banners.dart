@@ -1,46 +1,63 @@
 import 'package:flutter/material.dart';
 
-/// Data model for promotional banners rendered in the home carousel.
-/// Uses native gradients and typography with no external image dependencies.
+/// Data model for promotional hero carousel slides.
+/// Backed by real catalogue products from data/products.dart.
 class PromoBanner {
+  final String eyebrow;
   final String title;
   final String subtitle;
-  final String offerTag;
+  final String categorySlug;
+  final int productId;
   final List<Color> gradientColors;
+  final bool isDark;
 
   const PromoBanner({
+    required this.eyebrow,
     required this.title,
     required this.subtitle,
-    required this.offerTag,
+    required this.categorySlug,
+    required this.productId,
     required this.gradientColors,
+    this.isDark = true,
   });
 }
 
-/// Curated promo banners for the ShopEasy home carousel
+/// 4 curated hero banners linked to verified catalogue product IDs
 const List<PromoBanner> sampleBanners = [
   PromoBanner(
-    title: 'Super Saver Electronics',
-    subtitle: 'Top Laptops & Smart Devices',
-    offerTag: 'Up to 40% off',
-    gradientColors: [Color(0xFF1E3A8A), Color(0xFF3B82F6)],
+    eyebrow: 'NEW SEASON',
+    title: 'Style Made for You',
+    subtitle: 'Premium cotton shirts & casuals',
+    categorySlug: 'mens-shirts',
+    productId: 83,
+    gradientColors: [Color(0xFF1B1B1B), Color(0xFF3A2E25)],
+    isDark: true,
   ),
   PromoBanner(
-    title: 'Festival Fashion Sale',
-    subtitle: 'Shirts, Shoes & Eyewear',
-    offerTag: 'Min 50% off',
-    gradientColors: [Color(0xFF831843), Color(0xFFEC4899)],
+    eyebrow: 'FLAGSHIP TECH',
+    title: 'Pro Power in Hand',
+    subtitle: 'Next-gen display & performance',
+    categorySlug: 'smartphones',
+    productId: 123,
+    gradientColors: [Color(0xFF2C241E), Color(0xFF4A382A)],
+    isDark: true,
   ),
   PromoBanner(
-    title: 'Home Makeover Days',
-    subtitle: 'Premium Furniture & Decor',
-    offerTag: 'Up to 35% off',
-    gradientColors: [Color(0xFF064E3B), Color(0xFF10B981)],
+    eyebrow: 'CREATIVE SUITE',
+    title: 'Precision Built Laptops',
+    subtitle: 'High performance for creators',
+    categorySlug: 'laptops',
+    productId: 78,
+    gradientColors: [Color(0xFFD9C7B0), Color(0xFFEFE3D3)],
+    isDark: false,
   ),
   PromoBanner(
-    title: 'Daily Essentials & Groceries',
-    subtitle: 'Fast Delivery to Your Doorstep',
-    offerTag: 'Special Deals from ₹99',
-    gradientColors: [Color(0xFF7C2D12), Color(0xFFF97316)],
+    eyebrow: 'MODERN LIVING',
+    title: 'Crafted for Comfort',
+    subtitle: 'Italian solid wood designs',
+    categorySlug: 'furniture',
+    productId: 11,
+    gradientColors: [Color(0xFF33261F), Color(0xFF6E4E3A)],
+    isDark: true,
   ),
 ];
-

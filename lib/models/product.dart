@@ -29,4 +29,12 @@ class Product {
 
   /// Primary image used for cards, thumbnails, and hero transitions
   String get thumbnail => images.isNotEmpty ? images.first : '';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Product && runtimeType == other.runtimeType && id == other.id;
+
+  @override
+  int get hashCode => id.hashCode;
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/categories.dart';
 import '../theme/app_theme.dart';
 
-/// Circular category icon with text label.
+/// Circular beige icon chip (64px) with label for Top Categories.
 class CategoryItem extends StatelessWidget {
   final ProductCategory category;
   final VoidCallback onTap;
@@ -17,23 +17,23 @@ class CategoryItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(40),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: category.color.withValues(alpha: 0.12),
+              width: 64,
+              height: 64,
+              decoration: const BoxDecoration(
+                color: AppColors.imageTile,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 category.icon,
-                color: category.color,
-                size: 26,
+                color: AppColors.ink,
+                size: 28,
               ),
             ),
             const SizedBox(height: 6),
@@ -42,7 +42,7 @@ class CategoryItem extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: AppColors.ink,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

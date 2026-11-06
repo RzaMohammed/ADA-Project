@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// Clean section header with title, optional subtitle, and "See all" action button.
+/// Section header with title, optional subtitle, trailing widget (e.g. countdown), and "See all" action.
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
+  final Widget? trailing;
   final VoidCallback? onSeeAll;
 
   const SectionHeader({
     super.key,
     required this.title,
     this.subtitle,
+    this.trailing,
     this.onSeeAll,
   });
 
@@ -27,13 +29,21 @@ class SectionHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    if (trailing != null) ...[
+                      const SizedBox(width: 8),
+                      trailing!,
+                    ],
+                  ],
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
@@ -52,7 +62,7 @@ class SectionHeader extends StatelessWidget {
             TextButton(
               onPressed: onSeeAll,
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
+                foregroundColor: AppColors.accent,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 minimumSize: const Size(48, 36),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -71,4 +81,3 @@ class SectionHeader extends StatelessWidget {
     );
   }
 }
-

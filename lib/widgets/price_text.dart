@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 
-/// Standard price presentation showing current price, struck-through MRP, and % off badge.
+/// Price presentation showing bold price, small struck-through MRP, and terracotta % off.
 class PriceText extends StatelessWidget {
   final int price;
   final int mrp;
@@ -22,13 +22,14 @@ class PriceText extends StatelessWidget {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 6,
+      runSpacing: 2,
       children: [
         Text(
           AppFormat.currency(price),
           style: TextStyle(
             fontSize: fontSize,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: AppColors.ink,
           ),
         ),
         if (mrp > price) ...[
@@ -40,17 +41,17 @@ class PriceText extends StatelessWidget {
               decoration: TextDecoration.lineThrough,
             ),
           ),
-          Text(
-            '$discountPercent% off',
-            style: TextStyle(
-              fontSize: fontSize * 0.85,
-              fontWeight: FontWeight.bold,
-              color: AppColors.success,
+          if (discountPercent > 0)
+            Text(
+              '$discountPercent% off',
+              style: TextStyle(
+                fontSize: fontSize * 0.85,
+                fontWeight: FontWeight.bold,
+                color: AppColors.accent,
+              ),
             ),
-          ),
         ],
       ],
     );
   }
 }
-

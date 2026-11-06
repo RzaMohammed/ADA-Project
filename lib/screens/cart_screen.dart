@@ -7,7 +7,6 @@ import '../widgets/product_image.dart';
 import '../widgets/quantity_stepper.dart';
 import '../widgets/empty_state.dart';
 import 'checkout_screen.dart';
-import 'main_shell.dart';
 
 /// Shopping cart screen showing active items, quantity adjustments,
 /// comprehensive pricing breakdown, and checkout entry point.
@@ -25,11 +24,11 @@ class CartScreen extends StatelessWidget {
         builder: (context, cart, _) {
           if (cart.isEmpty) {
             return EmptyState(
-              icon: Icons.shopping_cart_outlined,
+              icon: Icons.shopping_bag_outlined,
               title: 'Your cart is empty',
               message: 'Add items that you want to purchase to your cart.',
               buttonText: 'Continue Shopping',
-              onAction: () => MainShell.switchTab(context, 0),
+              onAction: () => AppStore.instance.selectedTab.value = 0,
             );
           }
 
@@ -48,162 +47,136 @@ class CartScreen extends StatelessWidget {
                     child: ListView(
                       padding: const EdgeInsets.all(AppSpacing.md),
                       children: [
-                  // Cart item list
-                  ...cart.map((item) {
-                    final p = item.product;
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(AppRadius.input),
-                              child: SizedBox(
-                                width: 80,
-                                height: 80,
-                                child: ProductImage(imageUrl: p.thumbnail),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
+                        ...cart.map((item) {
+                          final p = item.product;
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    p.name,
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    AppFormat.currency(p.price),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                      color: AppColors.textPrimary,
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(AppRadius.input),
+                                    child: Container(
+                                      width: 80,
+                                      height: 80,
+                                      color: AppColors.imageTile,
+                                      padding: const EdgeInsets.all(4),
+                                      child: ProductImage(imageUrl: p.thumbnail, fit: BoxFit.contain),
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      QuantityStepper(
-                                        quantity: item.quantity,
-                                        onChanged: (newQty) {
-                                          AppStore.instance.updateQuantity(p.id, newQty);
-                                        },
-                                      ),
-                                      const Spacer(),
-                                      IconButton(
-                                        icon: const Icon(Icons.delete_outline, color: AppColors.textSecondary),
-                                        onPressed: () => AppStore.instance.removeFromCart(p.id),
-                                      ),
-                                    ],
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          p.name,
+                                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.ink),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          AppFormat.currency(p.price),
+                                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.ink),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          children: [
+                                            QuantityStepper(
+                                              quantity: item.quantity,
+                                              onChanged: (newQty) => AppStore.instance.updateQuantity(p.id, newQty),
+                                            ),
+                                            const Spacer(),
+                                            IconButton(
+                                              icon: const Icon(Icons.delete_outline, color: AppColors.textSecondary),
+                                              onPressed: () => AppStore.instance.removeFromCart(p.id),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
-                          ],
+                          );
+                        }),
+                        const SizedBox(height: 10),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.lg),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'PRICE DETAILS',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary, letterSpacing: 0.5),
+                                ),
+                                const Divider(height: 20),
+                                _priceRow('Price ($itemCount items)', AppFormat.currency(totalMrp)),
+                                const SizedBox(height: 8),
+                                _priceRow('Discount', '- ${AppFormat.currency(discount)}', valueColor: AppColors.success),
+                                const SizedBox(height: 8),
+                                _priceRow(
+                                  'Delivery Charges',
+                                  deliveryFee == 0 ? 'FREE' : AppFormat.currency(deliveryFee),
+                                  valueColor: deliveryFee == 0 ? AppColors.success : AppColors.ink,
+                                ),
+                                const Divider(height: 20),
+                                _priceRow('Total Amount', AppFormat.currency(totalAmount), isBold: true),
+                                if (discount > 0) ...[
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    'You will save ${AppFormat.currency(discount)} on this order',
+                                    style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 13),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                         ),
+                      ],
+                    ),
+                  ),
+                  SafeArea(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 12),
+                      decoration: const BoxDecoration(
+                        color: AppColors.surface,
+                        border: Border(top: BorderSide(color: AppColors.divider)),
                       ),
-                    );
-                  }),
-
-                  const SizedBox(height: 12),
-
-                  // Price Breakdown Card
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
                         children: [
-                          const Text(
-                            'PRICE DETAILS',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textSecondary,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          const Divider(height: 20),
-                          _buildPriceRow('Price ($itemCount items)', AppFormat.currency(totalMrp)),
-                          const SizedBox(height: 8),
-                          _buildPriceRow(
-                            'Discount',
-                            '- ${AppFormat.currency(discount)}',
-                            valueColor: AppColors.success,
-                          ),
-                          const SizedBox(height: 8),
-                          _buildPriceRow(
-                            'Delivery Charges',
-                            deliveryFee == 0 ? 'FREE' : AppFormat.currency(deliveryFee),
-                            valueColor: deliveryFee == 0 ? AppColors.success : AppColors.textPrimary,
-                          ),
-                          const Divider(height: 20),
-                          _buildPriceRow(
-                            'Total Amount',
-                            AppFormat.currency(totalAmount),
-                            isBold: true,
-                          ),
-                          if (discount > 0) ...[
-                            const SizedBox(height: 10),
-                            Text(
-                              'You will save ${AppFormat.currency(discount)} on this order',
-                              style: const TextStyle(
-                                color: AppColors.success,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Total Amount', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                              Text(
+                                AppFormat.currency(totalAmount),
+                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.ink),
                               ),
+                            ],
+                          ),
+                          const Spacer(),
+                          SizedBox(
+                            width: 170,
+                            child: FilledButton(
+                              style: FilledButton.styleFrom(backgroundColor: AppColors.accent),
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const CheckoutScreen()),
+                                );
+                              },
+                              child: const Text('Place Order'),
                             ),
-                          ],
+                          ),
                         ],
                       ),
-                    ),
-                  ),
-
-                      ],
-                    ),
-                  ),
-
-                  // Bottom Action Bar
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 12),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      border: Border(top: BorderSide(color: AppColors.border)),
-                    ),
-                    child: Row(
-                      children: [
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Total Amount', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                            Text(
-                              AppFormat.currency(totalAmount),
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                            ),
-                          ],
-                        ),
-                        const Spacer(),
-                        SizedBox(
-                          width: 170,
-                          child: FilledButton(
-                            style: FilledButton.styleFrom(backgroundColor: AppColors.accent),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const CheckoutScreen()),
-                              );
-                            },
-                            child: const Text('Place Order'),
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ],
@@ -215,7 +188,7 @@ class CartScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPriceRow(String label, String value, {bool isBold = false, Color? valueColor}) {
+  Widget _priceRow(String label, String value, {bool isBold = false, Color? valueColor}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -224,7 +197,7 @@ class CartScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: isBold ? 15 : 13,
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-            color: isBold ? AppColors.textPrimary : AppColors.textSecondary,
+            color: isBold ? AppColors.ink : AppColors.textSecondary,
           ),
         ),
         Text(
@@ -232,7 +205,7 @@ class CartScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: isBold ? 16 : 13,
             fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-            color: valueColor ?? AppColors.textPrimary,
+            color: valueColor ?? AppColors.ink,
           ),
         ),
       ],

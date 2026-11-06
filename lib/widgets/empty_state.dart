@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// Reusable empty state display with icon, message, and action CTA.
+/// Reusable warm empty state display with icon illustration, message, and action CTA.
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -28,20 +28,20 @@ class EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(22),
               decoration: const BoxDecoration(
-                color: Color(0xFFF3F4F6),
+                color: AppColors.imageTile,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 56, color: AppColors.textSecondary),
+              child: Icon(icon, size: 54, color: AppColors.accent),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             Text(
               title,
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.ink,
               ),
               textAlign: TextAlign.center,
             ),
@@ -55,10 +55,16 @@ class EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             if (buttonText != null && onAction != null) ...[
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
               SizedBox(
                 width: 200,
                 child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                  ),
                   onPressed: onAction,
                   child: Text(buttonText!),
                 ),
@@ -70,4 +76,3 @@ class EmptyState extends StatelessWidget {
     );
   }
 }
-

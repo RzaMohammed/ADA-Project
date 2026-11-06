@@ -1,25 +1,33 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import '../models/product.dart';
 import '../models/cart_item.dart';
 import '../data/products.dart';
 import '../utils/format.dart';
 
 /// Centralized in-memory app store for ShopEasy.
-///
-/// ARCHITECTURAL NOTE:
-/// BCA502 constraints forbid third-party state packages (Provider, Bloc, Riverpod).
-/// To provide a clean, reactive state across navigation tabs without external libraries,
-/// this store uses Flutter's built-in `ValueNotifier` and `ValueListenableBuilder`.
-/// State is held in-memory and cleanly resets on app restart.
+/// Manages reactive state via built-in ValueNotifier without third-party packages.
 class AppStore {
-  // Singleton pattern for application-wide single instance
   static final AppStore instance = AppStore._internal();
   AppStore._internal();
+
+  /// Fast O(1) product lookup map resolving product metadata by ID
+  static final Map<int, Product> productMap = {
+    for (final p in sampleProducts) p.id: p,
+  };
+
+  /// Active bottom navigation tab index (0: Home, 1: Categories, 2: Wishlist, 3: Cart)
+  final ValueNotifier<int> selectedTab = ValueNotifier<int>(0);
+
+  /// Saved delivery pincode entered from header dialog
+  final ValueNotifier<String?> savedPincode = ValueNotifier<String?>(null);
 
   /// Reactive cart items list
   final ValueNotifier<List<CartItem>> cart = ValueNotifier<List<CartItem>>([]);
 
-  /// Reactive wishlist products
+  /// Reactive unique product IDs saved to wishlist
+  final ValueNotifier<Set<int>> wishlistIds = ValueNotifier<Set<int>>({});
+
+  /// Reactive wishlist product objects (kept in sync for UI builders)
   final ValueNotifier<List<Product>> wishlist = ValueNotifier<List<Product>>([]);
 
   /// Reactive recently viewed products (max 10, most recent first)
@@ -75,27 +83,42 @@ class AppStore {
   // ==================== WISHLIST OPERATIONS ====================
 
   bool isInWishlist(int productId) {
-    return wishlist.value.any((p) => p.id == productId);
+    return wishlistIds.value.contains(productId);
   }
 
   void toggleWishlist(Product product) {
-    final current = List<Product>.from(wishlist.value);
-    final index = current.indexWhere((p) => p.id == product.id);
-    if (index >= 0) {
-      current.removeAt(index);
+    toggleWishlistById(product.id);
+  }
+
+  void toggleWishlistById(int productId) {
+    final next = Set<int>.from(wishlistIds.value);
+    if (next.contains(productId)) {
+      next.remove(productId);
     } else {
-      current.insert(0, product);
+      next.add(productId);
     }
-    wishlist.value = current;
+    wishlistIds.value = next;
+    _syncWishlistList();
   }
 
   void removeFromWishlist(int productId) {
-    wishlist.value = wishlist.value.where((p) => p.id != productId).toList();
+    final next = Set<int>.from(wishlistIds.value)..remove(productId);
+    wishlistIds.value = next;
+    _syncWishlistList();
   }
 
   void moveToCart(Product product) {
     removeFromWishlist(product.id);
     addToCart(product);
+  }
+
+  void _syncWishlistList() {
+    // Preserve insertion order through IDs
+    final list = wishlistIds.value
+        .map((id) => productMap[id])
+        .whereType<Product>()
+        .toList();
+    wishlist.value = list;
   }
 
   // ==================== RECENTLY VIEWED ====================
@@ -130,9 +153,6 @@ class AppStore {
 
   // ==================== RECOMMENDATIONS ENGINE ====================
 
-  /// Computes personalized recommendations.
-  /// Rule: Products from categories of recently viewed & wishlist items,
-  /// excluding items already in cart. If no history, defaults to top-rated items.
   List<Product> getRecommendations() {
     final cartIds = cart.value.map((item) => item.product.id).toSet();
     final historyCategories = <String>{};
@@ -154,23 +174,54 @@ class AppStore {
       }
     }
 
-    // Default fallback: top rated products not in cart
     final fallback = sampleProducts.where((p) => !cartIds.contains(p.id)).toList();
     fallback.sort((a, b) => b.rating.compareTo(a.rating));
     return fallback.take(6).toList();
   }
 
   bool get hasRecommendationHistory =>
-      recentlyViewed.value.isNotEmpty || wishlist.value.isNotEmpty;
+      recentlyViewed.value.isNotEmpty || wishlistIds.value.isNotEmpty;
 
   String get recommendationCaption {
     if (recentlyViewed.value.isNotEmpty) {
       return 'Because you viewed ${recentlyViewed.value.first.name}';
     }
-    if (wishlist.value.isNotEmpty) {
+    if (wishlistIds.value.isNotEmpty) {
       return 'Because of items in your wishlist';
     }
     return 'Popular items across the store';
   }
-}
 
+  // ==================== UNIVERSAL NAVIGATION & SNACKBARS ====================
+
+  /// Reliable single-tap navigation to Cart tab from any route
+  static void openCart(BuildContext context) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    instance.selectedTab.value = 3;
+  }
+
+  /// Floating SnackBar with bottom margin to prevent covering bottom bars
+  static void showAppSnackBar(
+    BuildContext context,
+    String message, {
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+        margin: const EdgeInsets.only(bottom: 90, left: 16, right: 16),
+        content: Text(message),
+        action: actionLabel != null
+            ? SnackBarAction(
+                label: actionLabel,
+                onPressed: onAction ?? () {},
+              )
+            : null,
+      ),
+    );
+  }
+}

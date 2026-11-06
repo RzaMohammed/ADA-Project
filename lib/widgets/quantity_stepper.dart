@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// Compact quantity stepper with strict bounds [1, 10].
+/// Compact quantity stepper with bounds [1, 10].
 /// Disables minus at 1 and plus at 10.
 class QuantityStepper extends StatelessWidget {
   final int quantity;
@@ -20,9 +20,9 @@ class QuantityStepper extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(AppRadius.chip),
-        color: Colors.white,
+        border: Border.all(color: AppColors.divider),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        color: AppColors.surface,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -31,10 +31,10 @@ class QuantityStepper extends StatelessWidget {
             icon: const Icon(Icons.remove, size: 16),
             onPressed: canDecrement ? () => onChanged(quantity - 1) : null,
             splashRadius: 18,
-            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
             padding: EdgeInsets.zero,
-            color: AppColors.textPrimary,
-            disabledColor: Colors.grey.shade300,
+            color: AppColors.ink,
+            disabledColor: AppColors.divider,
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -43,7 +43,7 @@ class QuantityStepper extends StatelessWidget {
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
-                color: AppColors.textPrimary,
+                color: AppColors.ink,
               ),
             ),
           ),
@@ -51,14 +51,13 @@ class QuantityStepper extends StatelessWidget {
             icon: const Icon(Icons.add, size: 16),
             onPressed: canIncrement ? () => onChanged(quantity + 1) : null,
             splashRadius: 18,
-            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
             padding: EdgeInsets.zero,
-            color: AppColors.textPrimary,
-            disabledColor: Colors.grey.shade300,
+            color: AppColors.ink,
+            disabledColor: AppColors.divider,
           ),
         ],
       ),
     );
   }
 }
-

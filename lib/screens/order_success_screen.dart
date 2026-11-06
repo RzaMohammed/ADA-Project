@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../state/app_store.dart';
 import '../utils/format.dart';
-import 'main_shell.dart';
 
 /// Celebratory order confirmation screen displaying receipt metadata
 /// and one-tap return to the home storefront.
@@ -34,45 +34,29 @@ class OrderSuccessScreen extends StatelessWidget {
                   Container(
                     width: 80,
                     height: 80,
-                    decoration: const BoxDecoration(
-                      color: AppColors.success,
+                    decoration: BoxDecoration(
+                      color: AppColors.success.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
-                      Icons.check_rounded,
-                      color: Colors.white,
-                      size: 48,
-                    ),
+                    child: const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 54),
                   ),
                   const SizedBox(height: 20),
                   const Text(
                     'Order Placed',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.ink),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'Order ID: #$orderId',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                    ),
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       child: Text(
                         'Thank you, $customerName! Your order of $itemCount item(s) (Total: ${AppFormat.currency(totalAmount)}) has been placed.',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          height: 1.4,
-                          color: AppColors.textPrimary,
-                        ),
+                        style: const TextStyle(fontSize: 15, height: 1.4, color: AppColors.ink),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -80,11 +64,12 @@ class OrderSuccessScreen extends StatelessWidget {
                   const SizedBox(height: 30),
                   SizedBox(
                     width: 220,
+                    height: 48,
                     child: FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.accent),
                       onPressed: () {
                         Navigator.popUntil(context, (route) => route.isFirst);
-                        MainShell.switchTab(context, 0);
+                        AppStore.instance.selectedTab.value = 0;
                       },
                       child: const Text('Continue Shopping'),
                     ),
@@ -98,4 +83,3 @@ class OrderSuccessScreen extends StatelessWidget {
     );
   }
 }
-
