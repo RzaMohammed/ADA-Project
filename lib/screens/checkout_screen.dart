@@ -173,7 +173,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Order Total ($itemCount item${itemCount > 1 ? 's' : ''})', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                        Expanded(
+                          child: Text(
+                            'Order Total ($itemCount item${itemCount > 1 ? 's' : ''})',
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
                         Text(AppFormat.currency(totalAmount), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent)),
                       ],
                     ),

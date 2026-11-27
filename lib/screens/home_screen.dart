@@ -24,7 +24,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final cardHeight = 155.0 + (135.0 * textScale);
+    final cardHeight = 155.0 + (170.0 * textScale);
 
     final deals = List<Product>.from(sampleProducts)
       ..sort((a, b) => b.discountPercent.compareTo(a.discountPercent));
@@ -54,30 +54,33 @@ class HomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.sm, 0),
                     child: Row(
                       children: [
-                        const Icon(Icons.location_on_outlined, size: 18, color: AppColors.accent),
-                        const SizedBox(width: 4),
-                        const Text('Deliver to ', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                        ValueListenableBuilder<String?>(
-                          valueListenable: AppStore.instance.savedPincode,
-                          builder: (context, pincode, _) {
-                            final label = pincode ?? 'Add pincode';
-                            return InkWell(
-                              onTap: () => PincodeDialog.show(context),
-                              borderRadius: BorderRadius.circular(4),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    label,
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.ink),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => PincodeDialog.show(context),
+                            borderRadius: BorderRadius.circular(4),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.location_on_outlined, size: 18, color: AppColors.accent),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: ValueListenableBuilder<String?>(
+                                    valueListenable: AppStore.instance.savedPincode,
+                                    builder: (context, pincode, _) {
+                                      final label = pincode != null ? 'Deliver to $pincode' : 'Deliver to Add pincode';
+                                      return Text(
+                                        label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.ink),
+                                      );
+                                    },
                                   ),
-                                  const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.ink),
-                                ],
-                              ),
-                            );
-                          },
+                                ),
+                                const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.ink),
+                              ],
+                            ),
+                          ),
                         ),
-                        const Spacer(),
                         IconButton(
                           icon: const Icon(Icons.notifications_none_rounded, color: AppColors.ink),
                           onPressed: () => AppStore.showAppSnackBar(context, 'No new notifications'),

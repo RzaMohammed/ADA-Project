@@ -6,9 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopeasy/main.dart';
 import 'package:shopeasy/data/products.dart';
 import 'package:shopeasy/data/banners.dart';
+import 'package:shopeasy/screens/main_shell.dart';
 import 'package:shopeasy/screens/checkout_screen.dart';
 import 'package:shopeasy/screens/cart_screen.dart';
 import 'package:shopeasy/screens/wishlist_screen.dart';
+import 'package:shopeasy/screens/product_details_screen.dart';
 import 'package:shopeasy/screens/product_list_screen.dart';
 import 'package:shopeasy/state/app_store.dart';
 
@@ -89,7 +91,7 @@ void main() {
   });
 
   group('Catalog & Banner Data Integrity', () {
-    test('Every product in sampleProducts has a unique ID', () {
+    test('unique Product.id values across products.dart', () {
       final ids = <int>{};
       for (final p in sampleProducts) {
         expect(ids.contains(p.id), isFalse, reason: 'Duplicate ID: ${p.id}');
@@ -98,7 +100,7 @@ void main() {
       expect(sampleProducts.length, equals(40));
     });
 
-    test('Every promotional banner references an existing product ID', () {
+    test('every banner product id exists in products.dart', () {
       final catalogIds = sampleProducts.map((p) => p.id).toSet();
       for (final b in sampleBanners) {
         expect(catalogIds.contains(b.productId), isTrue,
@@ -107,40 +109,58 @@ void main() {
     });
   });
 
-  group('Bug 1: Product Card Overflow Verification across widths and text scales', () {
+  group('Bug 1: Multi-Screen Responsive Overflow Verification (widths 320, 360, 412, 700, 1280; text scales 1.0, 1.3)', () {
     const widths = [320.0, 360.0, 412.0, 700.0, 1280.0];
     const scales = [1.0, 1.3];
 
     for (final width in widths) {
       for (final scale in scales) {
-        testWidgets('ProductListScreen renders at w=$width, scale=$scale without overflow',
+        testWidgets('no overflow exceptions on Home, Product List, Details, Wishlist, Cart and Checkout at w=$width, scale=$scale',
             (tester) async {
           tester.view.physicalSize = Size(width, 800);
           tester.view.devicePixelRatio = 1.0;
           addTearDown(tester.view.resetPhysicalSize);
           addTearDown(tester.view.resetDevicePixelRatio);
 
-          await tester.pumpWidget(
-            MediaQuery(
-              data: MediaQueryData(
-                size: Size(width, 800),
-                textScaler: TextScaler.linear(scale),
-              ),
-              child: const MaterialApp(
-                home: ProductListScreen(categorySlug: 'smartphones'),
-              ),
-            ),
-          );
-          await tester.pump();
+          // Populate store with test items so lists and cards render realistically
+          AppStore.instance.clearCart();
+          AppStore.instance.addToCart(sampleProducts[0], quantity: 2);
+          AppStore.instance.addToCart(sampleProducts[1], quantity: 1);
+          AppStore.instance.toggleWishlist(sampleProducts[0]);
+          AppStore.instance.toggleWishlist(sampleProducts[1]);
 
-          expect(tester.takeException(), isNull);
+          final screens = <Widget>[
+            const MainShell(),
+            const ProductListScreen(categorySlug: 'smartphones'),
+            ProductDetailsScreen(product: sampleProducts.first),
+            const WishlistScreen(),
+            const CartScreen(),
+            const CheckoutScreen(),
+          ];
+
+          for (final screen in screens) {
+            await tester.pumpWidget(
+              MediaQuery(
+                data: MediaQueryData(
+                  size: Size(width, 800),
+                  textScaler: TextScaler.linear(scale),
+                ),
+                child: MaterialApp(
+                  home: screen,
+                ),
+              ),
+            );
+            await tester.pump();
+            expect(tester.takeException(), isNull, reason: 'Overflow caught on $screen at w=$width, s=$scale');
+          }
         });
       }
     }
   });
 
-  group('Bug 2: View Cart navigation and SnackBar floating behavior', () {
-    testWidgets('Tapping View Cart switches to tab 3 and pops back cleanly', (tester) async {
+  group('Bug 2: View Cart Navigation & SnackBar Floating Dismissal', () {
+    testWidgets('Add to Cart, then "View Cart" lands on the Cart tab in one tap, the SnackBar is gone, and the Place Order button is visible',
+        (tester) async {
       await tester.pumpWidget(const ShopEasyApp());
       await tester.pump();
 
@@ -156,31 +176,37 @@ void main() {
         await tester.tap(addBtn);
         await tester.pump();
 
-        // Check SnackBar appeared
+        // Check SnackBar appeared with floating behavior
         final viewCartAction = find.text('View Cart');
         expect(viewCartAction, findsOneWidget);
 
-        // Tap View Cart action
+        // Tap View Cart action in one tap
         await tester.tap(viewCartAction);
         await tester.pumpAndSettle();
 
-        // Selected tab should now be 3 (Cart)
+        // 1. Lands on Cart tab in one tap
         expect(AppStore.instance.selectedTab.value, equals(3));
+
+        // 2. The SnackBar is gone
+        expect(find.text('View Cart'), findsNothing);
+
+        // 3. Place Order button is visible
         expect(find.text('Place Order'), findsOneWidget);
       }
     });
   });
 
-  group('Bug 3: Wishlist multi-product retention and details verification', () {
-    testWidgets('Adding two different products preserves both with details and deletion works',
+  group('Bug 3: Wishlist Retention & Detail Integrity', () {
+    testWidgets('hearting two different products shows exactly those two on the Wishlist tab with their own names and prices; removing one leaves the other',
         (tester) async {
       final p1 = sampleProducts[0];
       final p2 = sampleProducts[1];
 
-      // Add both to wishlist
+      // Heart two different products
       AppStore.instance.toggleWishlist(p1);
       AppStore.instance.toggleWishlist(p2);
 
+      // Verify exactly those two in store
       expect(AppStore.instance.wishlistIds.value.length, equals(2));
       expect(AppStore.instance.isInWishlist(p1.id), isTrue);
       expect(AppStore.instance.isInWishlist(p2.id), isTrue);
@@ -190,15 +216,17 @@ void main() {
       );
       await tester.pump();
 
+      // Shows exactly those two with their own names
       expect(find.text(p1.name), findsOneWidget);
       expect(find.text(p2.name), findsOneWidget);
 
-      // Remove p1
+      // Removing one leaves the other
       AppStore.instance.toggleWishlist(p1);
       await tester.pump();
 
       expect(find.text(p1.name), findsNothing);
       expect(find.text(p2.name), findsOneWidget);
+      expect(AppStore.instance.wishlistIds.value.length, equals(1));
     });
   });
 

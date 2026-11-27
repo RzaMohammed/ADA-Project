@@ -200,7 +200,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       final double totalPadding = AppSpacing.md * 2;
                       final double totalSpacing = crossSpacing * (crossAxisCount - 1);
                       final double itemWidth = (constraints.maxWidth - totalPadding - totalSpacing) / crossAxisCount;
-                      const double textBlockHeight = 145.0;
+                      const double textBlockHeight = 150.0;
                       final double mainAxisExtent = itemWidth + (textBlockHeight * textScale);
 
                       return Center(

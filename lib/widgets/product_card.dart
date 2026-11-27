@@ -84,8 +84,8 @@ class ProductCard extends StatelessWidget {
                               shape: const CircleBorder(),
                               elevation: 1,
                               shadowColor: Colors.black26,
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
                                 onTap: () {
                                   HapticFeedback.lightImpact();
                                   AppStore.instance.toggleWishlistById(product.id);
@@ -115,7 +115,7 @@ class ProductCard extends StatelessWidget {
 
               // Product metadata block
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,

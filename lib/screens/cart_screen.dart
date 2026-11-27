@@ -91,6 +91,8 @@ class CartScreen extends StatelessWidget {
                                             ),
                                             const Spacer(),
                                             IconButton(
+                                              visualDensity: VisualDensity.compact,
+                                              padding: EdgeInsets.zero,
                                               icon: const Icon(Icons.delete_outline, color: AppColors.textSecondary),
                                               onPressed: () => AppStore.instance.removeFromCart(p.id),
                                             ),
@@ -150,30 +152,36 @@ class CartScreen extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Total Amount', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                              Text(
-                                AppFormat.currency(totalAmount),
-                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.ink),
-                              ),
-                            ],
-                          ),
-                          const Spacer(),
-                          SizedBox(
-                            width: 170,
-                            child: FilledButton(
-                              style: FilledButton.styleFrom(backgroundColor: AppColors.accent),
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => const CheckoutScreen()),
-                                );
-                              },
-                              child: const Text('Place Order'),
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('Total Amount', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    AppFormat.currency(totalAmount),
+                                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.ink),
+                                  ),
+                                ),
+                              ],
                             ),
+                          ),
+                          const SizedBox(width: 12),
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.accent,
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                            ),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const CheckoutScreen()),
+                              );
+                            },
+                            child: const Text('Place Order'),
                           ),
                         ],
                       ),
@@ -192,14 +200,17 @@ class CartScreen extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: isBold ? 15 : 13,
-            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-            color: isBold ? AppColors.ink : AppColors.textSecondary,
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: isBold ? 15 : 13,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+              color: isBold ? AppColors.ink : AppColors.textSecondary,
+            ),
           ),
         ),
+        const SizedBox(width: 8),
         Text(
           value,
           style: TextStyle(

@@ -49,20 +49,23 @@ class _CountdownTimerWidgetState extends State<CountdownTimerWidget> {
         color: AppColors.accent.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.timer_outlined, size: 14, color: AppColors.accent),
-          const SizedBox(width: 4),
-          Text(
-            'Ends in $hours:$minutes:$seconds',
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: AppColors.accent,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.timer_outlined, size: 14, color: AppColors.accent),
+            const SizedBox(width: 4),
+            Text(
+              'Ends in $hours:$minutes:$seconds',
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: AppColors.accent,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

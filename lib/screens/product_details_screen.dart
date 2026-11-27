@@ -43,7 +43,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         .where((item) => item.category == p.category && item.id != p.id)
         .toList();
     final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final similarHeight = 155.0 + (135.0 * textScale);
+    final similarHeight = 155.0 + (150.0 * textScale);
 
     return Scaffold(
       appBar: AppBar(
